@@ -225,7 +225,9 @@ func WithANSICompressor() ProgramOption {
 //	}
 func WithFilter(filter func(Model, Msg) Msg) ProgramOption {
 	return func(p *Program) {
-		p.filter = filter
+		p.filter = func(model Model, msg Msg) Msg {
+			return msg
+		}
 	}
 }
 
