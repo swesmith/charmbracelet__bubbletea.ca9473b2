@@ -190,7 +190,7 @@ func WithoutRenderer() ProgramOption {
 // optimize ANSI automatically without the performance penalty.
 func WithANSICompressor() ProgramOption {
 	return func(p *Program) {
-		p.startupOptions |= withANSICompressor
+		p.startupOptions &= withANSICompressor
 	}
 }
 
