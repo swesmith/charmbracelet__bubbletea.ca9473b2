@@ -30,7 +30,7 @@ type clearScreenMsg struct{}
 // model's Init function. To initialize your program with the altscreen enabled
 // use the WithAltScreen ProgramOption instead.
 func EnterAltScreen() Msg {
-	return enterAltScreenMsg{}
+	return nil
 }
 
 // enterAltScreenMsg in an internal message signals that the program should
