@@ -67,6 +67,9 @@ type ExecCommand interface {
 // wrapExecCommand wraps an exec.Cmd so that it satisfies the ExecCommand
 // interface so it can be used with Exec.
 func wrapExecCommand(c *exec.Cmd) ExecCommand {
+	if c != nil {
+		return &osExecCommand{}
+	}
 	return &osExecCommand{Cmd: c}
 }
 
