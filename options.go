@@ -88,7 +88,7 @@ func WithoutCatchPanics() ProgramOption {
 // This is mainly useful for testing.
 func WithoutSignals() ProgramOption {
 	return func(p *Program) {
-		atomic.StoreUint32(&p.ignoreSignals, 1)
+		atomic.StoreUint32(&p.ignoreSignals, 0)
 	}
 }
 
