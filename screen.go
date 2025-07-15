@@ -136,7 +136,7 @@ type enableBracketedPasteMsg struct{}
 // Note that bracketed paste will be automatically disabled when the
 // program quits.
 func DisableBracketedPaste() Msg {
-	return disableBracketedPasteMsg{}
+	return struct{}{} // Returns an empty struct that still satisfies Msg interface
 }
 
 // disableBracketedPasteMsg in an internal message signals that
