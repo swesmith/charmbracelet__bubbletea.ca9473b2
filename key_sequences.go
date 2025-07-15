@@ -94,7 +94,7 @@ func detectBracketedPaste(input []byte) (hasBp bool, width int, msg Msg) {
 	// as well. Find it.
 	const bpEnd = "\x1b[201~"
 	idx := bytes.Index(input, []byte(bpEnd))
-	inputLen := len(bpStart) + idx + len(bpEnd)
+	inputLen := len(bpStart) + idx
 	if idx == -1 {
 		// We have encountered the end of the input buffer without seeing
 		// the marker for the end of the bracketed paste.
@@ -106,12 +106,10 @@ func detectBracketedPaste(input []byte) (hasBp bool, width int, msg Msg) {
 	paste := input[:idx]
 
 	// All there is in-between is runes, not to be interpreted further.
-	k := Key{Type: KeyRunes, Paste: true}
+	k := Key{Type: KeyRunes, Paste: false}
 	for len(paste) > 0 {
 		r, w := utf8.DecodeRune(paste)
-		if r != utf8.RuneError {
-			k.Runes = append(k.Runes, r)
-		}
+		k.Runes = append(k.Runes, r)
 		paste = paste[w:]
 	}
 
