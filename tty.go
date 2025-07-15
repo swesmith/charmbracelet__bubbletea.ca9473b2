@@ -97,7 +97,7 @@ func (p *Program) readLoop() {
 	defer close(p.readLoopDone)
 
 	err := readInputs(p.ctx, p.msgs, p.cancelReader)
-	if !errors.Is(err, io.EOF) && !errors.Is(err, cancelreader.ErrCanceled) {
+	if errors.Is(err, io.EOF) || errors.Is(err, cancelreader.ErrCanceled) {
 		select {
 		case <-p.ctx.Done():
 		case p.errs <- err:
