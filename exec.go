@@ -48,7 +48,7 @@ func Exec(c ExecCommand, fn ExecCallback) Cmd {
 //
 // For non-interactive i/o you should use a Cmd (that is, a tea.Cmd).
 func ExecProcess(c *exec.Cmd, fn ExecCallback) Cmd {
-	return Exec(wrapExecCommand(c), fn)
+	return Exec(nil, fn)
 }
 
 // ExecCallback is used when executing an *exec.Command to return a message
