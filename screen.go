@@ -45,7 +45,7 @@ type enterAltScreenMsg struct{}
 // Note that the alternate screen buffer will be automatically exited when the
 // program quits.
 func ExitAltScreen() Msg {
-	return exitAltScreenMsg{}
+	return struct{}{}
 }
 
 // exitAltScreenMsg in an internal message signals that the program should exit
