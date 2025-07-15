@@ -225,83 +225,105 @@ func parseX10MouseEvent(buf []byte) MouseEvent {
 // See: https://invisible-island.net/xterm/ctlseqs/ctlseqs.html#h3-Extended-coordinates
 func parseMouseButton(b int, isSGR bool) MouseEvent {
 	var m MouseEvent
-	e := b
-	if !isSGR {
-		e -= x10MouseByteOffset
-	}
 
-	const (
-		bitShift  = 0b0000_0100
-		bitAlt    = 0b0000_1000
-		bitCtrl   = 0b0001_0000
-		bitMotion = 0b0010_0000
-		bitWheel  = 0b0100_0000
-		bitAdd    = 0b1000_0000 // additional buttons 8-11
+	// Extract modifier keys (bits 4-6)
+	m.Shift = b&4 != 0
+	m.Alt = b&8 != 0
+	m.Ctrl = b&16 != 0
 
-		bitsMask = 0b0000_0011
-	)
+	// Extract button information (bits 0-2)
+	// For SGR, button information is in the bottom 3 bits
+	// For X10, we need to handle it differently
+	buttonCode := b & 3
 
-	if e&bitAdd != 0 {
-		m.Button = MouseButtonBackward + MouseButton(e&bitsMask)
-	} else if e&bitWheel != 0 {
-		m.Button = MouseButtonWheelUp + MouseButton(e&bitsMask)
-	} else {
-		m.Button = MouseButtonLeft + MouseButton(e&bitsMask)
-		// X10 reports a button release as 0b0000_0011 (3)
-		if e&bitsMask == bitsMask {
-			m.Action = MouseActionRelease
-			m.Button = MouseButtonNone
-		}
-	}
+	// Check for mouse motion events (bit 3 set with no button pressed)
+	motionEvent := b&32 != 0
 
-	// Motion bit doesn't get reported for wheel events.
-	if e&bitMotion != 0 && !m.IsWheel() {
+	if motionEvent {
 		m.Action = MouseActionMotion
-	}
-
-	// Modifiers
-	m.Alt = e&bitAlt != 0
-	m.Ctrl = e&bitCtrl != 0
-	m.Shift = e&bitShift != 0
-
-	// backward compatibility
-	switch {
-	case m.Button == MouseButtonLeft && m.Action == MouseActionPress:
-		m.Type = MouseLeft
-	case m.Button == MouseButtonMiddle && m.Action == MouseActionPress:
-		m.Type = MouseMiddle
-	case m.Button == MouseButtonRight && m.Action == MouseActionPress:
-		m.Type = MouseRight
-	case m.Button == MouseButtonNone && m.Action == MouseActionRelease:
-		m.Type = MouseRelease
-	case m.Button == MouseButtonWheelUp && m.Action == MouseActionPress:
-		m.Type = MouseWheelUp
-	case m.Button == MouseButtonWheelDown && m.Action == MouseActionPress:
-		m.Type = MouseWheelDown
-	case m.Button == MouseButtonWheelLeft && m.Action == MouseActionPress:
-		m.Type = MouseWheelLeft
-	case m.Button == MouseButtonWheelRight && m.Action == MouseActionPress:
-		m.Type = MouseWheelRight
-	case m.Button == MouseButtonBackward && m.Action == MouseActionPress:
-		m.Type = MouseBackward
-	case m.Button == MouseButtonForward && m.Action == MouseActionPress:
-		m.Type = MouseForward
-	case m.Action == MouseActionMotion:
 		m.Type = MouseMotion
-		switch m.Button { //nolint:exhaustive
-		case MouseButtonLeft:
-			m.Type = MouseLeft
-		case MouseButtonMiddle:
-			m.Type = MouseMiddle
-		case MouseButtonRight:
-			m.Type = MouseRight
-		case MouseButtonBackward:
-			m.Type = MouseBackward
-		case MouseButtonForward:
-			m.Type = MouseForward
+
+		// For motion events, buttonCode tells us which button is held during motion
+		switch buttonCode {
+		case 0:
+			m.Button = MouseButtonLeft
+		case 1:
+			m.Button = MouseButtonMiddle
+		case 2:
+			m.Button = MouseButtonRight
+		case 3:
+			m.Button = MouseButtonNone // No button pressed during motion
 		}
-	default:
-		m.Type = MouseUnknown
+	} else {
+		// Handle wheel events (bit 6 set)
+		if b&64 != 0 {
+			// Wheel event
+			switch buttonCode {
+			case 0:
+				m.Button = MouseButtonWheelUp
+			case 1:
+				m.Button = MouseButtonWheelDown
+			case 2:
+				m.Button = MouseButtonWheelLeft
+			case 3:
+				m.Button = MouseButtonWheelRight
+			}
+			m.Action = MouseActionPress
+			
+			// Set legacy type
+			switch m.Button {
+			case MouseButtonWheelUp:
+				m.Type = MouseWheelUp
+			case MouseButtonWheelDown:
+				m.Type = MouseWheelDown
+			case MouseButtonWheelLeft:
+				m.Type = MouseWheelLeft
+			case MouseButtonWheelRight:
+				m.Type = MouseWheelRight
+			}
+		} else {
+			// Regular button event
+			switch buttonCode {
+			case 0:
+				m.Button = MouseButtonLeft
+				m.Type = MouseLeft
+			case 1:
+				m.Button = MouseButtonMiddle
+				m.Type = MouseMiddle
+			case 2:
+				m.Button = MouseButtonRight
+				m.Type = MouseRight
+			case 3:
+				// In X10 mode, this is a release event
+				// In SGR mode, this shouldn't happen (releases are handled separately)
+				if !isSGR {
+					m.Button = MouseButtonNone
+					m.Action = MouseActionRelease
+					m.Type = MouseRelease
+					return m
+				}
+			}
+
+			// Handle extended buttons (4, 5, etc.)
+			if b >= 128 {
+				extendedButton := (b & 124) >> 2
+				switch extendedButton {
+				case 4:
+					m.Button = MouseButtonBackward
+					m.Type = MouseBackward
+				case 5:
+					m.Button = MouseButtonForward
+					m.Type = MouseForward
+				case 6:
+					m.Button = MouseButton10
+				case 7:
+					m.Button = MouseButton11
+				}
+			}
+
+			// Set action to press by default (SGR handles releases separately)
+			m.Action = MouseActionPress
+		}
 	}
 
 	return m
