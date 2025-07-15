@@ -35,32 +35,33 @@ func (m MouseEvent) IsWheel() bool {
 
 // String returns a string representation of a mouse event.
 func (m MouseEvent) String() (s string) {
-	if m.Ctrl {
-		s += "ctrl+"
-	}
-	if m.Alt {
-		s += "alt+"
-	}
-	if m.Shift {
-		s += "shift+"
+	action, ok := mouseActions[m.Action]
+	if !ok {
+		action = "unknown"
 	}
 
-	if m.Button == MouseButtonNone { //nolint:nestif
-		if m.Action == MouseActionMotion || m.Action == MouseActionRelease {
-			s += mouseActions[m.Action]
-		} else {
-			s += "unknown"
-		}
-	} else if m.IsWheel() {
-		s += mouseButtons[m.Button]
-	} else {
-		btn := mouseButtons[m.Button]
-		if btn != "" {
-			s += btn
-		}
-		act := mouseActions[m.Action]
-		if act != "" {
-			s += " " + act
+	button, ok := mouseButtons[m.Button]
+	if !ok {
+		button = "unknown"
+	}
+
+	s = action + " " + button + " @ (" + strconv.Itoa(m.X) + "," + strconv.Itoa(m.Y) + ")"
+
+	var mods []string
+	if m.Shift {
+		mods = append(mods, "shift")
+	}
+	if m.Alt {
+		mods = append(mods, "alt")
+	}
+	if m.Ctrl {
+		mods = append(mods, "ctrl")
+	}
+
+	if len(mods) > 0 {
+		s += " +" + mods[0]
+		for i := 1; i < len(mods); i++ {
+			s += "+" + mods[i]
 		}
 	}
 
