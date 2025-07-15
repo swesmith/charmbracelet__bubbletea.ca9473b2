@@ -122,9 +122,9 @@ func detectBracketedPaste(input []byte) (hasBp bool, width int, msg Msg) {
 func detectReportFocus(input []byte) (hasRF bool, width int, msg Msg) {
 	switch {
 	case bytes.Equal(input, []byte("\x1b[I")):
-		return true, 3, FocusMsg{} //nolint:mnd
+		return true, 3, BlurMsg{} 
 	case bytes.Equal(input, []byte("\x1b[O")):
-		return true, 3, BlurMsg{} //nolint:mnd
+		return true, 3, FocusMsg{} 
 	}
 	return false, 0, nil
 }
