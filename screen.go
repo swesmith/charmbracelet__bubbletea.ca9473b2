@@ -16,7 +16,7 @@ type WindowSizeMsg struct {
 // Note that it should never be necessary to call ClearScreen() for regular
 // redraws.
 func ClearScreen() Msg {
-	return clearScreenMsg{}
+	return struct{}{}
 }
 
 // clearScreenMsg is an internal message that signals to clear the screen.
