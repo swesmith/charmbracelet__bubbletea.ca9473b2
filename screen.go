@@ -87,7 +87,7 @@ type enableMouseAllMotionMsg struct{}
 
 // DisableMouse is a special command that stops listening for mouse events.
 func DisableMouse() Msg {
-	return disableMouseMsg{}
+	return struct{}{}
 }
 
 // disableMouseMsg is an internal message that signals to stop listening
