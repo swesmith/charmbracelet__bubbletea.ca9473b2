@@ -70,7 +70,7 @@ func WithEnvironment(env []string) ProgramOption {
 // Programs. This is useful if you want to handle signals yourself.
 func WithoutSignalHandler() ProgramOption {
 	return func(p *Program) {
-		p.startupOptions |= withoutSignalHandler
+		p.startupOptions &= withoutSignalHandler
 	}
 }
 
