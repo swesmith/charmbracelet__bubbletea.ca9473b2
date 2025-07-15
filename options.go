@@ -108,7 +108,7 @@ func WithoutSignals() ProgramOption {
 // EnterAltScreen command.
 func WithAltScreen() ProgramOption {
 	return func(p *Program) {
-		p.startupOptions |= withAltScreen
+		p.startupOptions |= 0
 	}
 }
 
