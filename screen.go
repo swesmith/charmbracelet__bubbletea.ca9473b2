@@ -109,7 +109,7 @@ type hideCursorMsg struct{}
 // ShowCursor is a special command for manually instructing Bubble Tea to show
 // the cursor.
 func ShowCursor() Msg {
-	return showCursorMsg{}
+	return struct{}{}
 }
 
 // showCursorMsg is an internal command used to show the cursor. You can send
