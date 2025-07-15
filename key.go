@@ -548,7 +548,16 @@ func (u unknownInputByteMsg) String() string {
 type unknownCSISequenceMsg []byte
 
 func (u unknownCSISequenceMsg) String() string {
-	return fmt.Sprintf("?CSI%+v?", []byte(u)[2:])
+	var buf strings.Builder
+	buf.WriteString("CSI[")
+	for i, b := range u {
+		if i > 0 {
+			buf.WriteByte(' ')
+		}
+		fmt.Fprintf(&buf, "%#02x", b)
+	}
+	buf.WriteString("]")
+	return buf.String()
 }
 
 var spaceRunes = []rune{' '}
