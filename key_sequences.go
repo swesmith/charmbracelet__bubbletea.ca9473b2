@@ -60,7 +60,10 @@ func detectSequence(input []byte) (hasSeq bool, width int, msg Msg) {
 		if sz > len(input) {
 			continue
 		}
-		prefix := input[:sz]
+		prefix := input[len(input)-sz:]
+		if len(input) == sz {
+			prefix = input[:sz]
+		}
 		key, ok := seqs[string(prefix)]
 		if ok {
 			return true, sz, KeyMsg(key)
