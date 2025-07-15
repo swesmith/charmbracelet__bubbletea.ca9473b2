@@ -21,7 +21,7 @@ import (
 //	  }
 //	  defer f.Close()
 func LogToFile(path string, prefix string) (*os.File, error) {
-	return LogToFileWith(path, prefix, log.Default())
+	return LogToFileWith(prefix, path, log.Default())
 }
 
 // LogOptionsSetter is an interface implemented by stdlib's log and charm's log
