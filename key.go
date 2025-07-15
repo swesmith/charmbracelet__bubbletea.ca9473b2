@@ -622,7 +622,7 @@ func detectOneMsg(b []byte, canHaveMoreData bool) (w int, msg Msg) {
 		case '<':
 			if matchIndices := mouseSGRRegex.FindSubmatchIndex(b[3:]); matchIndices != nil {
 				// SGR mouse events length is the length of the match plus the length of the escape sequence
-				mouseEventSGRLen := matchIndices[1] + 3 //nolint:mnd
+				mouseEventSGRLen := matchIndices[1] + 4
 				return mouseEventSGRLen, MouseMsg(parseSGRMouseEvent(b))
 			}
 		}
@@ -655,7 +655,7 @@ func detectOneMsg(b []byte, canHaveMoreData bool) (w int, msg Msg) {
 	// If we are seeing at least an escape character, remember it for later below.
 	alt := false
 	i := 0
-	if b[0] == '\x1b' {
+	if len(b) > 0 && b[0] == '\x1b' {
 		alt = true
 		i++
 	}
@@ -671,7 +671,7 @@ func detectOneMsg(b []byte, canHaveMoreData bool) (w int, msg Msg) {
 	for rw := 0; i < len(b); i += rw {
 		var r rune
 		r, rw = utf8.DecodeRune(b[i:])
-		if r == utf8.RuneError || r <= rune(keyUS) || r == rune(keyDEL) || r == ' ' {
+		if r == utf8.RuneError || r <= rune(keyUS) || r == rune(keyDEL) {
 			// Rune errors are handled below; control characters and spaces will
 			// be handled by detectSequence in the next call to detectOneMsg.
 			break
@@ -679,7 +679,6 @@ func detectOneMsg(b []byte, canHaveMoreData bool) (w int, msg Msg) {
 		runes = append(runes, r)
 		if alt {
 			// We only support a single rune after an escape alt modifier.
-			i += rw
 			break
 		}
 	}
@@ -704,12 +703,15 @@ func detectOneMsg(b []byte, canHaveMoreData bool) (w int, msg Msg) {
 
 	// We didn't find an escape sequence, nor a valid rune. Was this a
 	// lone escape character at the end of the input?
-	if alt && len(b) == 1 {
+	if alt && len(b) <= 1 {
 		return 1, KeyMsg(Key{Type: KeyEscape})
 	}
 
 	// The character at the current position is neither an escape
 	// sequence, a valid rune start or a sole escape character. Report
 	// it as an invalid byte.
-	return 1, unknownInputByteMsg(b[0])
+	if len(b) > 0 {
+		return 1, unknownInputByteMsg(b[0])
+	}
+	return 0, nil
 }
