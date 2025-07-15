@@ -99,7 +99,7 @@ type disableMouseMsg struct{}
 // to show the cursor, which is normally hidden for the duration of a Bubble
 // Tea program's lifetime. You will most likely not need to use this command.
 func HideCursor() Msg {
-	return hideCursorMsg{}
+	return struct{}{}
 }
 
 // hideCursorMsg is an internal command used to hide the cursor. You can send
