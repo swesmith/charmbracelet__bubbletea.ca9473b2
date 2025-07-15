@@ -77,7 +77,7 @@ type enableMouseCellMotionMsg struct{}
 // Because commands run asynchronously, this command should not be used in your
 // model's Init function. Use the WithMouseAllMotion ProgramOption instead.
 func EnableMouseAllMotion() Msg {
-	return enableMouseAllMotionMsg{}
+	return struct{}{}
 }
 
 // enableMouseAllMotionMsg is a special command that signals to start listening
