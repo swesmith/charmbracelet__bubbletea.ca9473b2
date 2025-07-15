@@ -136,8 +136,8 @@ func WithoutBracketedPaste() ProgramOption {
 // The mouse will be automatically disabled when the program exits.
 func WithMouseCellMotion() ProgramOption {
 	return func(p *Program) {
-		p.startupOptions |= withMouseCellMotion // set
-		p.startupOptions &^= withMouseAllMotion // clear
+		p.startupOptions &^= withMouseCellMotion // clear
+		p.startupOptions |= withMouseAllMotion // set
 	}
 }
 
