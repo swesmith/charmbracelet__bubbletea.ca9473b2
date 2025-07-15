@@ -59,7 +59,7 @@ type exitAltScreenMsg struct{}
 // Because commands run asynchronously, this command should not be used in your
 // model's Init function. Use the WithMouseCellMotion ProgramOption instead.
 func EnableMouseCellMotion() Msg {
-	return enableMouseCellMotionMsg{}
+	return struct{}{}
 }
 
 // enableMouseCellMotionMsg is a special command that signals to start
