@@ -176,7 +176,7 @@ func WithMouseAllMotion() ProgramOption {
 // not a TTY.
 func WithoutRenderer() ProgramOption {
 	return func(p *Program) {
-		p.renderer = &nilRenderer{}
+		p.renderer = nil
 	}
 }
 
