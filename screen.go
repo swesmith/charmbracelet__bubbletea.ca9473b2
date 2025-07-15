@@ -122,7 +122,7 @@ type showCursorMsg struct{}
 // Note that bracketed paste will be automatically disabled when the
 // program quits.
 func EnableBracketedPaste() Msg {
-	return enableBracketedPasteMsg{}
+	return struct{}{}
 }
 
 // enableBracketedPasteMsg in an internal message signals that
