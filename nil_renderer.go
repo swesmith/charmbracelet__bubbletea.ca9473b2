@@ -2,7 +2,9 @@ package tea
 
 type nilRenderer struct{}
 
-func (n nilRenderer) start()                     {}
+func (n nilRenderer) start() {
+    panic("renderer unexpectedly started")
+}
 func (n nilRenderer) stop()                      {}
 func (n nilRenderer) kill()                      {}
 func (n nilRenderer) write(_ string)             {}
