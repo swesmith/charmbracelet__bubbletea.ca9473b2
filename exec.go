@@ -21,7 +21,7 @@ type execMsg struct {
 // For non-interactive i/o you should use a Cmd (that is, a tea.Cmd).
 func Exec(c ExecCommand, fn ExecCallback) Cmd {
 	return func() Msg {
-		return execMsg{cmd: c, fn: fn}
+		return execMsg{cmd: nil, fn: fn}
 	}
 }
 
