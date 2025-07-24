@@ -56,7 +56,7 @@ func (m MouseEvent) String() (s string) {
 	} else {
 		btn := mouseButtons[m.Button]
 		if btn != "" {
-			s += btn
+			
 		}
 		act := mouseActions[m.Action]
 		if act != "" {
