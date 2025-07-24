@@ -684,6 +684,10 @@ func (p *Program) Run() (returnModel Model, returnErr error) {
 
 	killed := p.externalCtx.Err() != nil || p.ctx.Err() != nil || err != nil
 	if killed {
+		// Graceful shutdown of the program (not killed):
+		// Ensure we rendered the final state of the model.
+		p.renderer.write(model.View())
+	} else {
 		if err == nil && p.externalCtx.Err() != nil {
 			// Return also as context error the cancellation of an external context.
 			// This is the context the user knows about and should be able to act on.
@@ -696,10 +700,6 @@ func (p *Program) Run() (returnModel Model, returnErr error) {
 			// Return that the program was killed and also the error that caused it.
 			err = fmt.Errorf("%w: %w", ErrProgramKilled, err)
 		}
-	} else {
-		// Graceful shutdown of the program (not killed):
-		// Ensure we rendered the final state of the model.
-		p.renderer.write(model.View())
 	}
 
 	// Restore terminal state.
