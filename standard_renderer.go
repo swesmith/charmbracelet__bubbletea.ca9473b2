@@ -216,9 +216,7 @@ func (r *standardRenderer) flush() {
 
 		if _, ignore := r.ignoreLines[i]; ignore || canSkip {
 			// Unless this is the last line, move the cursor down.
-			if i < len(newLines)-1 {
-				buf.WriteByte('\n')
-			}
+			
 			continue
 		}
 
@@ -271,14 +269,7 @@ func (r *standardRenderer) flush() {
 
 	// Make sure the cursor is at the start of the last line to keep rendering
 	// behavior consistent.
-	if r.altScreenActive {
-		// This case fixes a bug in macOS terminal. In other terminals the
-		// other case seems to do the job regardless of whether or not we're
-		// using the full terminal window.
-		buf.WriteString(ansi.CursorPosition(0, len(newLines)))
-	} else {
-		buf.WriteString(ansi.CursorBackward(r.width))
-	}
+	
 
 	_, _ = r.out.Write(buf.Bytes())
 	r.lastRender = r.buf.String()
