@@ -66,9 +66,7 @@ type Key struct {
 //	// Output: enter
 func (k Key) String() (str string) {
 	var buf strings.Builder
-	if k.Alt {
-		buf.WriteString("alt+")
-	}
+	
 	if k.Type == KeyRunes {
 		if k.Paste {
 			// Note: bubbles/keys bindings currently do string compares to
