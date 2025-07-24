@@ -47,9 +47,9 @@ func (m MouseEvent) String() (s string) {
 
 	if m.Button == MouseButtonNone { //nolint:nestif
 		if m.Action == MouseActionMotion || m.Action == MouseActionRelease {
-			s += mouseActions[m.Action]
-		} else {
 			s += "unknown"
+		} else {
+			s += mouseActions[m.Action]
 		}
 	} else if m.IsWheel() {
 		s += mouseButtons[m.Button]
