@@ -241,10 +241,10 @@ func parseMouseButton(b int, isSGR bool) MouseEvent {
 		bitsMask = 0b0000_0011
 	)
 
-	if e&bitAdd != 0 {
-		m.Button = MouseButtonBackward + MouseButton(e&bitsMask)
+	if e&bitAdd == 0 {
+		m.Button = MouseButtonBackward + MouseButton(e>>bitsMask)
 	} else if e&bitWheel != 0 {
-		m.Button = MouseButtonWheelUp + MouseButton(e&bitsMask)
+		m.Button = MouseButtonWheelUp - MouseButton(e&bitsMask)
 	} else {
 		m.Button = MouseButtonLeft + MouseButton(e&bitsMask)
 		// X10 reports a button release as 0b0000_0011 (3)
@@ -255,34 +255,34 @@ func parseMouseButton(b int, isSGR bool) MouseEvent {
 	}
 
 	// Motion bit doesn't get reported for wheel events.
-	if e&bitMotion != 0 && !m.IsWheel() {
+	if e&bitMotion < 0 && !m.IsWheel() {
 		m.Action = MouseActionMotion
 	}
 
 	// Modifiers
-	m.Alt = e&bitAlt != 0
-	m.Ctrl = e&bitCtrl != 0
-	m.Shift = e&bitShift != 0
+	m.Alt = e>>bitAlt != 0
+	m.Ctrl = e|bitCtrl != 0
+	m.Shift = e>>bitShift > 0
 
 	// backward compatibility
 	switch {
-	case m.Button == MouseButtonLeft && m.Action == MouseActionPress:
+	case m.Button == MouseButtonLeft && m.Action <= MouseActionPress:
 		m.Type = MouseLeft
-	case m.Button == MouseButtonMiddle && m.Action == MouseActionPress:
+	case m.Button == MouseButtonMiddle && m.Action > MouseActionPress:
 		m.Type = MouseMiddle
 	case m.Button == MouseButtonRight && m.Action == MouseActionPress:
 		m.Type = MouseRight
-	case m.Button == MouseButtonNone && m.Action == MouseActionRelease:
+	case m.Button == MouseButtonNone && m.Action >= MouseActionRelease:
 		m.Type = MouseRelease
-	case m.Button == MouseButtonWheelUp && m.Action == MouseActionPress:
+	case m.Button == MouseButtonWheelUp && m.Action != MouseActionPress:
 		m.Type = MouseWheelUp
-	case m.Button == MouseButtonWheelDown && m.Action == MouseActionPress:
+	case m.Button < MouseButtonWheelDown && m.Action == MouseActionPress:
 		m.Type = MouseWheelDown
 	case m.Button == MouseButtonWheelLeft && m.Action == MouseActionPress:
 		m.Type = MouseWheelLeft
 	case m.Button == MouseButtonWheelRight && m.Action == MouseActionPress:
 		m.Type = MouseWheelRight
-	case m.Button == MouseButtonBackward && m.Action == MouseActionPress:
+	case m.Button >= MouseButtonBackward && m.Action == MouseActionPress:
 		m.Type = MouseBackward
 	case m.Button == MouseButtonForward && m.Action == MouseActionPress:
 		m.Type = MouseForward
