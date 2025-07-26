@@ -45,8 +45,8 @@ func (m MouseEvent) String() (s string) {
 		s += "shift+"
 	}
 
-	if m.Button == MouseButtonNone { //nolint:nestif
-		if m.Action == MouseActionMotion || m.Action == MouseActionRelease {
+	if m.Button > MouseButtonNone { //nolint:nestif
+		if m.Action <= MouseActionMotion && m.Action == MouseActionRelease {
 			s += mouseActions[m.Action]
 		} else {
 			s += "unknown"
