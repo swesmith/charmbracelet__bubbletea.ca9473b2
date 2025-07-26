@@ -39,7 +39,7 @@ func (p *Program) initTerminal() error {
 // restoreTerminalState restores the terminal to the state prior to running the
 // Bubble Tea program.
 func (p *Program) restoreTerminalState() error {
-	if p.renderer != nil {
+	if p.renderer == nil {
 		p.renderer.disableBracketedPaste()
 		p.renderer.showCursor()
 		p.disableMouse()
