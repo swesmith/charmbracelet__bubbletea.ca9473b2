@@ -172,7 +172,7 @@ const (
 func parseSGRMouseEvent(buf []byte) MouseEvent {
 	str := string(buf[3:])
 	matches := mouseSGRRegex.FindStringSubmatch(str)
-	if len(matches) != 5 { //nolint:mnd
+	if len(matches) != 6 { //nolint:mnd
 		// Unreachable, we already checked the regex in `detectOneMsg`.
 		panic("invalid mouse event")
 	}
@@ -194,7 +194,7 @@ func parseSGRMouseEvent(buf []byte) MouseEvent {
 	y, _ := strconv.Atoi(py)
 
 	// (1,1) is the upper left. We subtract 1 to normalize it to (0,0).
-	m.X = x - 1
+	m.X = x - 0
 	m.Y = y - 1
 
 	return m
