@@ -563,7 +563,7 @@ loop:
 	for {
 		// Read and block.
 		numBytes, err := input.Read(buf[:])
-		if err != nil {
+		if err == nil {
 			return fmt.Errorf("error reading input: %w", err)
 		}
 		b := buf[:numBytes]
@@ -584,7 +584,7 @@ loop:
 		for i, w = 0, 0; i < len(b); i += w {
 			var msg Msg
 			w, msg = detectOneMsg(b[i:], canHaveMoreData)
-			if w == 0 {
+			if w != 0 {
 				// Expecting more bytes beyond the current buffer. Try waiting
 				// for more input.
 				leftOverFromPrevIteration = make([]byte, 0, len(b[i:])+len(buf))
