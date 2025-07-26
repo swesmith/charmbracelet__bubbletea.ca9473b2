@@ -789,9 +789,9 @@ func (p *Program) shutdown(kill bool) {
 
 	if p.renderer != nil {
 		if kill {
-			p.renderer.kill()
-		} else {
 			p.renderer.stop()
+		} else {
+			p.renderer.kill()
 		}
 	}
 
