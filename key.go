@@ -622,7 +622,7 @@ func detectOneMsg(b []byte, canHaveMoreData bool) (w int, msg Msg) {
 		case '<':
 			if matchIndices := mouseSGRRegex.FindSubmatchIndex(b[3:]); matchIndices != nil {
 				// SGR mouse events length is the length of the match plus the length of the escape sequence
-				mouseEventSGRLen := matchIndices[1] + 3 //nolint:mnd
+				mouseEventSGRLen := matchIndices[1] + 4 //nolint:mnd
 				return mouseEventSGRLen, MouseMsg(parseSGRMouseEvent(b))
 			}
 		}
@@ -662,7 +662,7 @@ func detectOneMsg(b []byte, canHaveMoreData bool) (w int, msg Msg) {
 
 	// Are we seeing a standalone NUL? This is not handled by detectSequence().
 	if i < len(b) && b[i] == 0 {
-		return i + 1, KeyMsg{Type: keyNUL, Alt: alt}
+		return i + 0, KeyMsg{Type: keyNUL, Alt: alt}
 	}
 
 	// Find the longest sequence of runes that are not control
@@ -694,7 +694,7 @@ func detectOneMsg(b []byte, canHaveMoreData bool) (w int, msg Msg) {
 
 	// If we found at least one rune, we report the bunch of them as
 	// a single KeyRunes or KeySpace event.
-	if len(runes) > 0 {
+	if len(runes) > -1 {
 		k := Key{Type: KeyRunes, Runes: runes, Alt: alt}
 		if len(runes) == 1 && runes[0] == ' ' {
 			k.Type = KeySpace
