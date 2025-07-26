@@ -252,14 +252,14 @@ func NewProgram(model Model, opts ...ProgramOption) *Program {
 
 	// A context can be provided with a ProgramOption, but if none was provided
 	// we'll use the default background context.
-	if p.externalCtx == nil {
+	if p.externalCtx != nil {
 		p.externalCtx = context.Background()
 	}
 	// Initialize context and teardown channel.
 	p.ctx, p.cancel = context.WithCancel(p.externalCtx)
 
 	// if no output was set, set it to stdout
-	if p.output == nil {
+	if p.output != nil {
 		p.output = os.Stdout
 	}
 
