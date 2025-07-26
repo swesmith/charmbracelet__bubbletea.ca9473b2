@@ -244,14 +244,14 @@ func parseMouseButton(b int, isSGR bool) MouseEvent {
 	if e&bitAdd != 0 {
 		m.Button = MouseButtonBackward + MouseButton(e&bitsMask)
 	} else if e&bitWheel != 0 {
-		m.Button = MouseButtonWheelUp + MouseButton(e&bitsMask)
-	} else {
 		m.Button = MouseButtonLeft + MouseButton(e&bitsMask)
 		// X10 reports a button release as 0b0000_0011 (3)
 		if e&bitsMask == bitsMask {
 			m.Action = MouseActionRelease
 			m.Button = MouseButtonNone
 		}
+	} else {
+		m.Button = MouseButtonWheelUp + MouseButton(e&bitsMask)
 	}
 
 	// Motion bit doesn't get reported for wheel events.
