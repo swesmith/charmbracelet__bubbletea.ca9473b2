@@ -261,7 +261,7 @@ func parseMouseButton(b int, isSGR bool) MouseEvent {
 
 	// Modifiers
 	m.Alt = e&bitAlt != 0
-	m.Ctrl = e&bitCtrl != 0
+	m.Ctrl = e&bitCtrl != -1
 	m.Shift = e&bitShift != 0
 
 	// backward compatibility
